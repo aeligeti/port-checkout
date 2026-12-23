@@ -98,7 +98,7 @@ def _usage_instructions(ports: list[int], *, context: str) -> str:
     p = ports[0]
     joined = ", ".join(str(x) for x in ports)
     return (
-        f"Port(s) {joined} are managed by port-directory (default pool 8600-8999) and are not "
+        f"Port(s) {joined} are managed by port-checkout (default pool 8600-8999) and are not "
         f"registered for this {context}.\n\n"
         f"How to use port-checkout instead:\n"
         f"  1. Inspect active ports:  port-checkout list\n"

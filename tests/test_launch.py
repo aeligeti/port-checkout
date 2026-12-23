@@ -83,7 +83,7 @@ def test_unknown_and_unlaunchable(tmp_path: Path, monkeypatch):
         monkeypatch,
         tmp_path,
         [
-            {"name": "port-directory", "prefer": 18742, "project": "port-checkout", "kind": "directory"},
+            {"name": "port-checkout", "prefer": 18742, "project": "port-checkout", "kind": "directory"},
             {"name": "no-cmd", "prefer": 18743, "project": "x"},
         ],
     )
@@ -92,9 +92,9 @@ def test_unknown_and_unlaunchable(tmp_path: Path, monkeypatch):
     with pytest.raises(LaunchError, match="no start command"):
         start("no-cmd")
     with pytest.raises(LaunchError, match="already the process"):
-        start("port-directory")
+        start("port-checkout")
     with pytest.raises(LaunchError, match="refusing to stop"):
-        stop("port-directory")
+        stop("port-checkout")
 
 
 def test_directory_marks_launchable_after_enroll(tmp_path: Path, monkeypatch):
