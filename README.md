@@ -200,6 +200,11 @@ The UI serves these endpoints at its printed URL (normally
 | `POST /api/start` | `{"name":"example-web"}`; requires a configured launch command or unit. |
 | `POST /api/stop` | `{"name":"example-web"}` |
 
+## Related tools
+
+- [agent-sessions](https://github.com/aeligeti/agent-sessions) — zero-dependency local board & REST API for Grok, Codex, and Agy CLI sessions
+- [usage-dashboard](https://github.com/aeligeti/usage-dashboard) — agent-native quota monitor & OpenAI-compatible router for Grok, Codex, and Antigravity
+
 ## License
 
 [MITNC-1.0 (MIT + NO CLAUDE)](LICENSE). See the license for its permissions,
