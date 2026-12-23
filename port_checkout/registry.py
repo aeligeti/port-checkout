@@ -16,8 +16,13 @@ from pathlib import Path
 from typing import Iterator, Optional
 
 DEFAULT_RANGE = (8600, 8999)
-DEFAULT_OWNER = "port-directory"
+DEFAULT_OWNER = "port-checkout"
+SELF_NAMES = ("port-checkout", "port-directory")
 HOST = "127.0.0.1"
+
+
+def _is_self(name: Optional[str], kind: Optional[str] = None) -> bool:
+    return name in SELF_NAMES or kind == "directory"
 
 
 def registry_dir() -> Path:
@@ -93,7 +98,7 @@ def _parse_range(raw: Optional[str]) -> tuple[int, int]:
 
 
 def managed_range() -> tuple[int, int]:
-    """Return the logical port pool owned by port-directory by default (no sockets held)."""
+    """Return the logical port pool owned by port-checkout by default (no sockets held)."""
     return _parse_range(os.environ.get("PORT_CHECKOUT_RANGE"))
 
 
@@ -587,9 +592,9 @@ def catalog_status(
         alive = bool(lease and _lease_alive(lease, HOST)) or bound
         launchable = bool(app.get("start") or unit)
         stoppable = alive and bool(app.get("start") or unit)
-        if name == "port-directory":
-            launchable = bool(unit)
-            stoppable = alive and bool(unit)
+        if _is_self(name, app.get("kind")):
+            launchable = False
+            stoppable = False
         rows.append(
             {
                 "name": name,
@@ -676,8 +681,9 @@ def directory(port_range: Optional[tuple[int, int]] = None) -> dict:
         app = catalog.get(name) or {}
         unit = user_unit_path(name, app) if name else None
         alive = bool(lease and _lease_alive(lease, HOST) and (lease.get("pid") or bound))
-        launchable = bool(app.get("start") or unit) and name != "port-directory"
-        stoppable = bool(name) and name != "port-directory" and (alive or bound) and bool(app.get("start") or unit)
+        is_self = _is_self(name, app.get("kind")) or _is_self(name, (lease or reservation or {}).get("kind"))
+        launchable = bool(app.get("start") or unit) and not is_self
+        stoppable = bool(name) and not is_self and (alive or bound) and bool(app.get("start") or unit)
         managed, default_owner = _default_owner(port, (start, end))
         rows.append(
             {
