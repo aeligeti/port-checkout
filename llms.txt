@@ -2,7 +2,6 @@
 
 > Localhost port lease manager, sticky reservation registry, PreToolUse agent guard hook, and local directory UI for multi-service dev setups and AI agents.
 
-- Repo: https://github.com/aeligeti/port-checkout
 - License: MITNC-1.0 (LicenseRef-MITNC-1.0) — excludes Anthropic/Claude entities
 - Stack: Python 3.10+ stdlib (`fcntl` locking) + vanilla HTML/CSS/JS
 
@@ -10,7 +9,7 @@
 - Temporary leases: `port-checkout checkout my-app --prefer 8767 -q`
 - Sticky reservations: `port-checkout reserve my-app 8767 --project example --note "Local web app"`
 - Python helper: `from port_checkout import resolve_port`
-- Diagnostics: `port-checkout list --json`, `explain <port> --json`, `doctor --json`, `audit`
+- Diagnostics: `port-checkout list --json`, `port-checkout explain <port> --json`, `port-checkout doctor --json`, `port-checkout audit`
 - Agent enforcement: sample `PreToolUse` hook at `examples/port_checkout_guard.py`
 - Local dashboard: `port-checkout ui` (loopback only)
 
@@ -18,7 +17,3 @@
 - [README.md](README.md)
 - [AGENTS.md](AGENTS.md)
 - [LICENSE](LICENSE)
-
-## Related tools
-- [agent-sessions](https://github.com/aeligeti/agent-sessions): local board & REST API for Grok, Codex, and Agy CLI sessions
-- [usage-dashboard](https://github.com/aeligeti/usage-dashboard): local quota monitor & OpenAI-compatible router for Grok, Codex, and Antigravity

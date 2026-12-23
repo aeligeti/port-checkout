@@ -1,4 +1,4 @@
-# Port checkout (agents)
+# port-checkout (agents)
 
 `port-checkout` is on `PATH` (`~/.local/bin/port-checkout`) and importable in Python (`from port_checkout import resolve_port`).
 
