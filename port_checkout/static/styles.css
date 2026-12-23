@@ -150,6 +150,7 @@ input:hover { border-color: var(--muted); }
 table { width: 100%; border-collapse: collapse; font-size: .86rem; }
 th, td { padding: 12px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
 th { color: var(--th-fg); background: var(--surface-alt); font-weight: 600; position: sticky; top: 0; }
+th:last-child { text-align: right; }
 tbody tr:last-child td { border-bottom: 0; }
 tr.used { background: var(--row-used); }
 tbody tr:hover { background: var(--surface-alt); }
@@ -162,8 +163,9 @@ a:hover { text-decoration: underline; }
 .ghost:hover { background: var(--warn-bg); border-color: var(--bound); }
 button.launch { background: var(--strong); }
 button.launch:hover { background: var(--accent-hover); }
-.actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
-.actions button { padding: 6px 10px; font-size: .8rem; }
+.actions { text-align: right; white-space: nowrap; }
+.actions button { padding: 6px 10px; font-size: .8rem; margin-left: 6px; }
+.actions button:first-child { margin-left: 0; }
 .badge {
   display: inline-block;
   padding: 2px 7px;
