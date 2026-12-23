@@ -1,5 +1,5 @@
 [Unit]
-Description=Port directory UI at http://127.0.0.1:8700
+Description=port-checkout — local port directory UI at http://127.0.0.1:8700
 After=network.target
 
 [Service]
