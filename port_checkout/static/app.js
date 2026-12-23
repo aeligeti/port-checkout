@@ -13,8 +13,8 @@ function applyTheme(theme) {
   const btn = document.getElementById("theme-toggle");
   if (btn) {
     btn.setAttribute("aria-pressed", String(isDark));
-    btn.textContent = isDark ? "☀ Light mode" : "☾ Night mode";
-    btn.title = isDark ? "Switch to light mode" : "Switch to night mode";
+    btn.textContent = isDark ? "Light mode" : "Dark mode";
+    btn.title = isDark ? "Switch to light mode" : "Switch to dark mode";
   }
 }
 applyTheme(currentTheme());
@@ -89,16 +89,16 @@ function renderRows(data) {
   });
   document.getElementById("rows").innerHTML = used.map((row) => {
     const status = row.alive
-      ? '<span class="leased">running</span>'
+      ? '<span class="badge badge-active">running</span>'
       : row.bound && row.name
-        ? `<span class="leased">active${row.unit ? " (systemd)" : ""}</span>`
+        ? `<span class="badge badge-active">active${row.unit ? " (systemd)" : ""}</span>`
         : row.leased
-          ? '<span class="leased">leased</span>'
+          ? '<span class="badge badge-active">leased</span>'
           : row.enrolled
-            ? '<span class="free">enrolled</span>'
+            ? '<span class="badge badge-muted">enrolled</span>'
             : row.bound
-              ? '<span class="bound">bound, unknown</span>'
-              : '<span class="free">reserved</span>';
+              ? '<span class="badge badge-warn">bound, unknown</span>'
+              : '<span class="badge badge-muted">reserved</span>';
     const href = row.bound ? portHref(row.port) : null;
     const link = href
       ? `<a href="${escapeHtml(href)}" target="_blank" rel="noreferrer">${row.port}</a>`
@@ -109,18 +109,19 @@ function renderRows(data) {
     } else if (row.launchable && row.name && !row.bound) {
       actions.push(`<button class="launch" data-action="start" data-name="${escapeHtml(row.name)}">Launch</button>`);
     }
-    if (row.leased && row.name && row.name !== "port-directory") {
+    const isDirectory = row.name === "port-checkout" || row.name === "port-directory" || row.kind === "directory";
+    if (row.leased && row.name && !isDirectory) {
       actions.push(`<button class="ghost" data-action="release" data-name="${escapeHtml(row.name)}">Release</button>`);
     }
     const whenRaw = row.checked_out_at || "";
     const whenDisplay = formatTime(whenRaw);
     return `<tr class="used">
-      <td>${link}</td>
+      <td class="num">${link}</td>
       <td>${status}</td>
       <td>${escapeHtml(row.name || "—")}${row.note ? `<div class="muted">${escapeHtml(row.note)}</div>` : ""}</td>
       <td>${escapeHtml(row.project || "—")}</td>
-      <td>${row.pid || "—"}</td>
-      <td title="${escapeHtml(whenRaw)}">${escapeHtml(whenDisplay)}</td>
+      <td class="num">${row.pid || "—"}</td>
+      <td class="num" title="${escapeHtml(whenRaw)}">${escapeHtml(whenDisplay)}</td>
       <td class="actions">${actions.join("")}</td>
     </tr>`;
   }).join("") || (q ? '<tr><td colspan="7">No matching ports or apps.</td></tr>' : '<tr><td colspan="7">Nothing enrolled yet. Run <code>port-checkout enroll</code>.</td></tr>');
