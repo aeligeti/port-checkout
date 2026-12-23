@@ -1,0 +1,13 @@
+[Unit]
+Description=Port directory UI at http://127.0.0.1:8700
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/port-checkout
+ExecStart=%h/port-checkout/bin/port-checkout ui
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "port-checkout"
+version = "0.1.0"
+description = "Shared localhost port leases so agents and apps do not steal each other's ports."
+requires-python = ">=3.10"
+license = { text = "LicenseRef-MITNC-1.0" }
+
+[project.scripts]
+port-checkout = "port_checkout.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["port_checkout"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"port_checkout/static" = "port_checkout/static"
+"port_checkout/catalog.json" = "port_checkout/catalog.json"
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

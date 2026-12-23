@@ -1,0 +1,19 @@
+{
+  "apps": [
+    {
+      "name": "port-directory",
+      "prefer": 8700,
+      "project": "port-checkout",
+      "kind": "directory",
+      "unit": "port-directory.service",
+      "note": "Port registry and directory UI"
+    },
+    {
+      "name": "example-web",
+      "prefer": 8701,
+      "project": "example",
+      "kind": "web",
+      "note": "Example web service (replace with your own apps)"
+    }
+  ]
+}
