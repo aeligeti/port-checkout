@@ -41,7 +41,9 @@ port-checkout ui
 ```
 
 `install` links the CLI into the user-local bin directory and adds the source
-checkout to Python's user import path. Keep the checkout in place after
+checkout to Python's user import path. It also installs
+`scripts/port-checkout.service.example` as
+`~/.config/systemd/user/port-checkout.service`. Keep the checkout in place after
 installation.
 
 Applications can request a port directly:
