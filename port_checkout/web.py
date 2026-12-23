@@ -22,7 +22,7 @@ from port_checkout.registry import (
 )
 
 STATIC = Path(__file__).with_name("static")
-DIRECTORY_NAME = "port-directory"
+DIRECTORY_NAME = "port-checkout"
 DIRECTORY_PREFER = 8700
 DEFAULT_WEB_TTL = 300.0
 MAX_BODY_BYTES = 65536
@@ -205,6 +205,6 @@ def serve(host: str = HOST, port: int | None = None) -> None:
     httpd = ThreadingHTTPServer((host, bound), Handler)
     from port_checkout.hint import print_hint
 
-    print(f"port directory: http://{host}:{bound}", flush=True)
+    print(f"port-checkout: http://{host}:{bound}", flush=True)
     print_hint()
     httpd.serve_forever()

@@ -29,7 +29,8 @@ from port_checkout.registry import (
     which,
 )
 
-DIRECTORY_NAME = "port-directory"
+DIRECTORY_NAME = "port-checkout"
+SELF_NAMES = ("port-checkout", "port-directory")
 _STARTING: set[str] = set()
 _STARTING_LOCK = threading.Lock()
 
@@ -348,9 +349,9 @@ def _start_unit(name: str, app: dict, port: int, unit_name: str = "") -> dict:
 def start(name: str) -> dict:
     name = name.strip()
     app = catalog_by_name().get(name)
+    if name in SELF_NAMES or (app or {}).get("kind") == "directory":
+        raise LaunchError("port-checkout is already the process serving this UI")
     unit = user_unit_path(name, app)
-    if name == DIRECTORY_NAME and not unit:
-        raise LaunchError("port-directory is already the process serving this UI")
     if app is None and not unit:
         raise LaunchError(f"unknown app {name!r}", status=404)
     app = app or {"name": name, "prefer": which(name) or 0}
@@ -454,9 +455,9 @@ def start(name: str) -> dict:
 def stop(name: str) -> dict:
     name = name.strip()
     app = catalog_by_name().get(name) or {}
+    if name in SELF_NAMES or app.get("kind") == "directory":
+        raise LaunchError("refusing to stop port-checkout from itself")
     unit = user_unit_path(name, app)
-    if name == DIRECTORY_NAME and not unit:
-        raise LaunchError("refusing to stop the port directory from itself")
     if unit:
         result = _systemctl_user("stop", unit.name)
         if result.returncode != 0:
@@ -493,5 +494,5 @@ def launchable_names() -> list[str]:
     return [
         name
         for name, app in catalog_by_name().items()
-        if app.get("start") and name != DIRECTORY_NAME
+        if app.get("start") and name not in SELF_NAMES and app.get("kind") != "directory"
     ]
