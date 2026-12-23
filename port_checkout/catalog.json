@@ -1,12 +1,12 @@
 {
   "apps": [
     {
-      "name": "port-directory",
+      "name": "port-checkout",
       "prefer": 8700,
       "project": "port-checkout",
       "kind": "directory",
-      "unit": "port-directory.service",
-      "note": "Port registry and directory UI"
+      "unit": "port-checkout.service",
+      "note": "Local port directory and lease manager"
     },
     {
       "name": "example-web",

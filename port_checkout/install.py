@@ -26,11 +26,11 @@ def install() -> list[str]:
     pth.write_text(str(REPO) + "\n", encoding="utf-8")
     done.append(str(pth))
 
-    unit_src = REPO / "scripts" / "port-directory.service"
+    unit_src = REPO / "scripts" / "port-checkout.service.example"
     if unit_src.is_file():
         user_systemd = Path.home() / ".config" / "systemd" / "user"
         user_systemd.mkdir(parents=True, exist_ok=True)
-        unit_dst = user_systemd / "port-directory.service"
+        unit_dst = user_systemd / "port-checkout.service"
         unit_dst.write_text(unit_src.read_text(encoding="utf-8"), encoding="utf-8")
         done.append(str(unit_dst))
     return done
