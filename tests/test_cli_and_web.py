@@ -13,10 +13,13 @@ from port_checkout.cli import main
 from port_checkout.registry import (
     check_port,
     checkout,
+    doctor,
     list_leases,
     next_free,
+    port_free,
     reserve,
     unreserve,
+    user_unit_path,
 )
 from port_checkout.web import Handler
 
@@ -158,10 +161,17 @@ def test_cli_json_and_quiet_ergonomics(tmp_path: Path, monkeypatch, capsys):
     assert out.err == ""
 
 
-def _http_json(url: str, method: str = "GET", body: dict | None = None) -> tuple[int, dict]:
+def _http_json(
+    url: str,
+    method: str = "GET",
+    body: dict | None = None,
+    headers: dict | None = None,
+) -> tuple[int, dict]:
     data = json.dumps(body).encode("utf-8") if body is not None else None
-    headers = {"Content-Type": "application/json"} if data is not None else {}
-    req = Request(url, data=data, headers=headers, method=method)
+    req_headers = {"Content-Type": "application/json"} if data is not None else {}
+    if headers:
+        req_headers.update(headers)
+    req = Request(url, data=data, headers=req_headers, method=method)
     try:
         with urlopen(req, timeout=5) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
@@ -212,3 +222,95 @@ def test_web_api_endpoints_and_releasable_checkout(tmp_path: Path, monkeypatch):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_checkout_post_origin_csrf(tmp_path: Path, monkeypatch):
+    _setup_env(monkeypatch, tmp_path, "18860-18865")
+    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    port = httpd.server_address[1]
+    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+    thread.start()
+    base = f"http://127.0.0.1:{port}"
+    try:
+        status, body = _http_json(
+            f"{base}/api/checkout",
+            "POST",
+            {"name": "evil-app"},
+            headers={"Origin": "https://evil.example"},
+        )
+        assert status == 403
+        assert body == {"error": "cross-origin POST forbidden"}
+        assert "evil-app" not in {item["name"] for item in list_leases()}
+
+        status, body = _http_json(
+            f"{base}/api/checkout",
+            "POST",
+            {"name": "loopback-app"},
+            headers={"Origin": "http://127.0.0.1:8700"},
+        )
+        assert status == 200
+        assert body["name"] == "loopback-app"
+        assert body["port"] == 18860
+
+        status, body = _http_json(f"{base}/api/checkout", "POST", {"name": "no-origin-app"})
+        assert status == 200
+        assert body["name"] == "no-origin-app"
+        assert body["port"] == 18861
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_user_unit_path_rejects_traversal_names(tmp_path: Path, monkeypatch):
+    units = tmp_path / "units"
+    units.mkdir()
+    monkeypatch.setenv("PORT_CHECKOUT_USER_UNIT_DIR", str(units))
+    outside = tmp_path / "evil.service"
+    outside.write_text("[Service]\n", encoding="utf-8")
+
+    assert user_unit_path("../evil") is None
+    assert user_unit_path("svc", {"unit": "../evil"}) is None
+    assert user_unit_path("svc", {"unit": "nested/../../evil"}) is None
+    assert outside.is_file()
+
+    safe = units / "ok.service"
+    safe.write_text("[Service]\n", encoding="utf-8")
+    assert user_unit_path("ok") == safe
+
+
+def test_doctor_placeholder_ok_and_unbound_launchable_not_ok(tmp_path: Path, monkeypatch):
+    _setup_env(monkeypatch, tmp_path, "18880-18890")
+    free = [port for port in range(18880, 18891) if port_free(port)]
+    assert len(free) >= 2
+    placeholder_port, launch_port = free[0], free[1]
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(
+        json.dumps(
+            {
+                "apps": [
+                    {
+                        "name": "placeholder",
+                        "prefer": placeholder_port,
+                        "kind": "web",
+                        "note": "stock placeholder without start or unit",
+                    },
+                    {
+                        "name": "launchable",
+                        "prefer": launch_port,
+                        "kind": "web",
+                        "start": ["python3", "-m", "http.server", "{port}", "--bind", "127.0.0.1"],
+                    },
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    report = doctor()
+    by_name = {app["name"]: app for app in report["apps"]}
+    assert by_name["placeholder"]["bound"] is False
+    assert by_name["placeholder"]["unit"] is None
+    assert by_name["placeholder"]["ok"] is True
+    assert by_name["launchable"]["bound"] is False
+    assert by_name["launchable"]["ok"] is False
+    assert report["ok"] is False
