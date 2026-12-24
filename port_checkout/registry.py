@@ -552,6 +552,8 @@ def user_unit_path(name: str, app: Optional[dict] = None) -> Optional[Path]:
     unit_name = str(app.get("unit") or f"{name}.service")
     if not unit_name.endswith(".service"):
         unit_name = f"{unit_name}.service"
+    if "/" in unit_name or ".." in unit_name:
+        return None
     path = user_unit_dir() / unit_name
     return path if path.is_file() else None
 
@@ -747,9 +749,14 @@ def doctor() -> dict:
     except (OSError, subprocess.SubprocessError):
         pass
 
+    catalog = catalog_by_name()
     results = []
     unhealthy = 0
-    for app in apps:
+    for row in apps:
+        app = dict(row)
+        source = catalog.get(str(app.get("name") or "")) or {}
+        if not app.get("start"):
+            app["start"] = source.get("start")
         unit = app.get("unit")
         unit_state = None
         if unit:
@@ -764,7 +771,11 @@ def doctor() -> dict:
                 unit_state = (u_proc.stdout or "").strip() or f"exit-{u_proc.returncode}"
             except (OSError, subprocess.SubprocessError):
                 unit_state = "unknown"
-        ok = bool(app.get("bound")) and (unit_state in (None, "active"))
+        ok = (
+            True
+            if (not app.get("start") and unit is None and app.get("kind") != "directory")
+            else (bool(app.get("bound")) and unit_state in (None, "active"))
+        )
         if not ok:
             unhealthy += 1
         results.append(

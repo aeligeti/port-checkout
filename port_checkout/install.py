@@ -31,6 +31,7 @@ def install() -> list[str]:
         user_systemd = Path.home() / ".config" / "systemd" / "user"
         user_systemd.mkdir(parents=True, exist_ok=True)
         unit_dst = user_systemd / "port-checkout.service"
-        unit_dst.write_text(unit_src.read_text(encoding="utf-8"), encoding="utf-8")
+        unit_text = unit_src.read_text(encoding="utf-8").replace("%h/port-checkout", str(REPO))
+        unit_dst.write_text(unit_text, encoding="utf-8")
         done.append(str(unit_dst))
     return done
