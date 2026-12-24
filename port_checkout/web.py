@@ -26,6 +26,20 @@ DIRECTORY_NAME = "port-checkout"
 DIRECTORY_PREFER = 8700
 DEFAULT_WEB_TTL = 300.0
 MAX_BODY_BYTES = 65536
+_LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
+
+
+def _header_hostname(value: str) -> str | None:
+    """Hostname from an Origin or Host header, or None if it cannot be parsed."""
+    text = value.strip()
+    if not text:
+        return None
+    try:
+        parsed = urlparse(text if "://" in text else f"//{text}")
+        host = parsed.hostname
+    except ValueError:
+        return None
+    return host.lower() if host else None
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -61,6 +75,24 @@ class Handler(SimpleHTTPRequestHandler):
         if not isinstance(payload, dict):
             return None, 400
         return payload, 200
+
+    def _cross_origin_post(self) -> bool:
+        """True when a browser Origin or a non-loopback Host must be rejected.
+
+        Clients that omit Origin (curl, the CLI, urllib) are unchanged. When
+        this server is bound to 127.0.0.1, a Host outside the loopback set is
+        the same class of cross-site POST (DNS rebinding / forged Host).
+        """
+        origin = self.headers.get("Origin")
+        if origin is not None and _header_hostname(origin) not in _LOOPBACK_HOSTS:
+            return True
+        address = getattr(self.server, "server_address", None)
+        server_host = address[0] if isinstance(address, tuple) and address else ""
+        if server_host == "127.0.0.1":
+            host_header = self.headers.get("Host")
+            if host_header is not None and _header_hostname(host_header) not in _LOOPBACK_HOSTS:
+                return True
+        return False
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
@@ -99,6 +131,9 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self) -> None:  # noqa: N802
+        if self._cross_origin_post():
+            self._json({"error": "cross-origin POST forbidden"}, 403)
+            return
         payload, err_status = self._read_json()
         if payload is None:
             msg = "request body too large" if err_status == 413 else "invalid JSON"
