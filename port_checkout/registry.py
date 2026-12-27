@@ -423,6 +423,10 @@ def catalog_path() -> Path:
     override = os.environ.get("PORT_CHECKOUT_CATALOG")
     if override:
         return Path(override).expanduser()
+    xdg = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config"))
+    user_catalog = xdg / "port-checkout" / "catalog.json"
+    if user_catalog.is_file():
+        return user_catalog
     return Path(__file__).with_name("catalog.json")
 
 
