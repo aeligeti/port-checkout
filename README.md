@@ -205,7 +205,7 @@ The UI serves these endpoints at its printed URL (normally
 ## Related tools
 
 - [agent-sessions](https://github.com/aeligeti/agent-sessions) — zero-dependency local board & REST API for Grok, Codex, and Agy CLI sessions
-- [usage-dashboard](https://github.com/aeligeti/usage-dashboard) — agent-native quota monitor & OpenAI-compatible router for Grok, Codex, and Antigravity
+- [token-budget](https://github.com/aeligeti/token-budget) — local AI token budget, credits & 5-hour/weekly quota tracker for Grok, Codex, and Antigravity
 
 ## License
 
